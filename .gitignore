@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-dev/
 out/
 next-env.d.ts
 tsconfig.tsbuildinfo
@@ -30,3 +31,4 @@ yarn-error.log*
 .pnpm-debug.log*
 .vercel
 *.tsbuildinfo
+HANDOFF.md
