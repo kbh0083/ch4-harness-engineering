@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     const found = keywords.length > 0 ? await searchRecentVideos(keywords, opts, { now }) : [];
     const viral = rankViral(found, { excludeChannelId: channel.id, now, limit: 15 });
 
-    const analysis: ChannelAnalysis = { channel, medianViews, videos, topVideos, keywords, viral };
+    const analysis: ChannelAnalysis = { channel, medianViews, videos, topVideos, keywords, viral, market: "KR" };
     return Response.json(analysis, { status: 200 });
   } catch (err) {
     const { status, body } = toErrorResponse(err);

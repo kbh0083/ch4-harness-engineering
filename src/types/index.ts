@@ -23,6 +23,16 @@ export type MyVideo = Video & { ratio: number }; // 조회수 ÷ 중앙값
 
 export type ViralVideo = Video & { viewsPerDay: number };
 
+export const MARKETS = {
+  KR: { label: "한국", regionCode: "KR", relevanceLanguage: "ko" },
+  US: { label: "미국", regionCode: "US", relevanceLanguage: "en" },
+  JP: { label: "일본", regionCode: "JP", relevanceLanguage: "ja" },
+} as const;
+export type Market = keyof typeof MARKETS;
+
+export const OUTPUT_LANGUAGES = { ko: "한국어", en: "English", ja: "日本語" } as const;
+export type OutputLanguage = keyof typeof OUTPUT_LANGUAGES;
+
 export type ChannelAnalysis = {
   channel: ChannelInfo;
   medianViews: number;
@@ -30,6 +40,7 @@ export type ChannelAnalysis = {
   topVideos: MyVideo[];
   keywords: string[];
   viral: ViralVideo[];
+  market: Market;
 };
 
 export type Recommendation = {

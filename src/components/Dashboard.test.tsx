@@ -43,6 +43,7 @@ const analysis: ChannelAnalysis = {
       viewsPerDay: 50000,
     },
   ],
+  market: "KR",
 };
 
 const result: RecommendationResult = {

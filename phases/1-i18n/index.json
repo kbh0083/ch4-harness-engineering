@@ -5,7 +5,9 @@
     {
       "step": 0,
       "name": "market-search",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-12-11T15:24:12+0900",
+      "summary": "types에 MARKETS·OUTPUT_LANGUAGES 상수와 ChannelAnalysis.market(필수) 추가, searchRecentVideos에 market 파라미터(기본 KR)로 regionCode·relevanceLanguage 지정, channel 라우트·테스트 픽스처에 market: \"KR\" 추가"
     },
     {
       "step": 1,
@@ -22,5 +24,6 @@
       "name": "ui-selectors",
       "status": "pending"
     }
-  ]
+  ],
+  "created_at": "2026-12-11T15:24:12+0900"
 }

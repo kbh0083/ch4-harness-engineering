@@ -1,5 +1,5 @@
 import { AppError } from "@/lib/errors";
-import type { ChannelInfo, Video } from "@/types";
+import { MARKETS, type ChannelInfo, type Market, type Video } from "@/types";
 
 export type YtOpts = { apiKey: string; fetchFn?: typeof fetch };
 
@@ -128,10 +128,11 @@ export async function getRecentVideos(uploadsPlaylistId: string, opts: YtOpts, m
 export async function searchRecentVideos(
   keywords: string[],
   opts: YtOpts,
-  params: { now: Date; days?: number; perKeyword?: number },
+  params: { now: Date; days?: number; perKeyword?: number; market?: Market },
 ): Promise<Video[]> {
   if (keywords.length === 0) return [];
-  const { now, days = 30, perKeyword = 10 } = params;
+  const { now, days = 30, perKeyword = 10, market = "KR" } = params;
+  const { regionCode, relevanceLanguage } = MARKETS[market];
   const publishedAfter = new Date(now.getTime() - days * DAY_MS).toISOString();
 
   const results = await Promise.all(
@@ -144,8 +145,8 @@ export async function searchRecentVideos(
           q,
           order: "viewCount",
           publishedAfter,
-          regionCode: "KR",
-          relevanceLanguage: "ko",
+          regionCode,
+          relevanceLanguage,
           maxResults: String(perKeyword),
         },
         opts,

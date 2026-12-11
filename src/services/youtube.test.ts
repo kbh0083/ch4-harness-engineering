@@ -242,6 +242,20 @@ describe("searchRecentVideos", () => {
     expect(s.get("maxResults")).toBe("5");
   });
 
+  it.each([
+    [undefined, "KR", "ko"],
+    ["KR", "KR", "ko"],
+    ["US", "US", "en"],
+    ["JP", "JP", "ja"],
+  ] as const)("market=%s이면 regionCode=%s, relevanceLanguage=%s로 검색한다", async (market, regionCode, lang) => {
+    const fetchFn = fakeFetch({ search: { body: { items: [] } } });
+    await searchRecentVideos(["코딩"], { apiKey: API_KEY, fetchFn }, { now, market });
+
+    const s = calledUrls(fetchFn)[0].searchParams;
+    expect(s.get("regionCode")).toBe(regionCode);
+    expect(s.get("relevanceLanguage")).toBe(lang);
+  });
+
   it("검색 결과가 없으면 videos.list를 호출하지 않고 []", async () => {
     const fetchFn = fakeFetch({ search: { body: { items: [] } } });
     const videos = await searchRecentVideos(["코딩"], { apiKey: API_KEY, fetchFn }, { now });

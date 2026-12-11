@@ -45,6 +45,7 @@ function makeAnalysis(overrides: Partial<ChannelAnalysis> = {}): ChannelAnalysis
     topVideos: [videos[0]],
     keywords: ["코딩", "개발자", "AI"],
     viral: [viralVideo("v1", "AI 코딩 도구 비교", 5000), viralVideo("v2", "개발자 연봉 현실", 3000)],
+    market: "KR",
     ...overrides,
   };
 }

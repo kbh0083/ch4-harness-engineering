@@ -23,6 +23,7 @@ const analysis: ChannelAnalysis = {
   topVideos: [],
   keywords: ["코딩"],
   viral: [],
+  market: "KR",
 };
 
 const result: RecommendationResult = {
