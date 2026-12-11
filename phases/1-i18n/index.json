@@ -24,7 +24,7 @@
       "status": "completed",
       "started_at": "2026-12-11T15:26:11+0900",
       "summary": "channel 라우트에 ?market=(기본 KR, MARKETS 키 외 400, YouTube 호출 전 검사)을 searchRecentVideos·응답 market에 연결, recommend 라우트에 ?lang=(기본 ko, OUTPUT_LANGUAGES 키 외 400)을 generateRecommendations(body, undefined, lang)로 연결, 라우트 테스트 추가",
-      "completed_at": "2026-12-11T15:26:58+0900"
+      "completed_at": "2026-12-11T15:27:15+0900"
     },
     {
       "step": 3,
