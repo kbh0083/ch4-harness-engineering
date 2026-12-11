@@ -32,7 +32,7 @@
       "status": "completed",
       "started_at": "2026-12-11T15:01:29+0900",
       "summary": "src/services/recommender.ts(RecommendationSchema zod, buildPrompt 직렬화·새 채널 안내, generateRecommendations: claude-opus-5-5·max_tokens 16000·비스트리밍 beta.messages.parse + zodOutputFormat, server-side fallback 적용(fallbacks: \"default\"), refusal/null→UPSTREAM_ERROR, AuthenticationError→MISSING_KEY, 가짜 referenceVideoId 제거) 및 가짜 client 테스트 8개",
-      "completed_at": "2026-12-11T15:03:00+0900"
+      "completed_at": "2026-12-11T15:03:02+0900"
     },
     {
       "step": 4,
