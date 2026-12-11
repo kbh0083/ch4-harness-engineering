@@ -123,6 +123,37 @@ describe("GET /api/channel", () => {
     await expectError(res, 502, "UPSTREAM_ERROR");
   });
 
+  it("market 쿼리가 없으면 KR로 검색하고 응답 market은 KR", async () => {
+    const res = await GET(req("?channel=@me"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.market).toBe("KR");
+    expect(searchRecentVideos).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ apiKey: KEY }),
+      expect.objectContaining({ market: "KR" }),
+    );
+  });
+
+  it("market=US → US로 검색하고 응답 market은 US", async () => {
+    const res = await GET(req("?channel=@me&market=US"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.market).toBe("US");
+    expect(searchRecentVideos).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ apiKey: KEY }),
+      expect.objectContaining({ market: "US" }),
+    );
+  });
+
+  it.each(["XX", "us", "toString"])("market=%s → 400 BAD_REQUEST, YouTube 호출 안 함", async (market) => {
+    const res = await GET(req(`?channel=@me&market=${market}`));
+    await expectError(res, 400, "BAD_REQUEST");
+    expect(getChannel).not.toHaveBeenCalled();
+    expect(searchRecentVideos).not.toHaveBeenCalled();
+  });
+
   it("정상 → 200, 진단 결과 + viral은 조회수/일 내림차순, 내 채널 영상 제외", async () => {
     vi.mocked(searchRecentVideos).mockResolvedValue([
       video("slow", { viewCount: 1000, publishedAt: daysAgo(10) }), // 100/일

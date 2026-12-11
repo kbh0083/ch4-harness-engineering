@@ -33,8 +33,8 @@ const result: RecommendationResult = {
   ],
 };
 
-function req(body: string) {
-  return new Request("http://localhost/api/recommend", {
+function req(body: string, query = "") {
+  return new Request(`http://localhost/api/recommend${query}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body,
@@ -88,6 +88,26 @@ describe("POST /api/recommend", () => {
     const res = await POST(req(JSON.stringify(analysis)));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(result);
-    expect(generateRecommendations).toHaveBeenCalledWith(analysis);
+    expect(generateRecommendations).toHaveBeenCalledWith(analysis, undefined, "ko");
+  });
+
+  it("lang=ja → generateRecommendations(body, undefined, \"ja\")", async () => {
+    vi.mocked(generateRecommendations).mockResolvedValue(result);
+    const res = await POST(req(JSON.stringify(analysis), "?lang=ja"));
+    expect(res.status).toBe(200);
+    expect(generateRecommendations).toHaveBeenCalledWith(analysis, undefined, "ja");
+  });
+
+  it("lang이 빈 문자열이면 ko", async () => {
+    vi.mocked(generateRecommendations).mockResolvedValue(result);
+    const res = await POST(req(JSON.stringify(analysis), "?lang="));
+    expect(res.status).toBe(200);
+    expect(generateRecommendations).toHaveBeenCalledWith(analysis, undefined, "ko");
+  });
+
+  it.each(["fr", "KO", "toString"])("lang=%s → 400 BAD_REQUEST, 서비스 호출 안 함", async (lang) => {
+    const res = await POST(req(JSON.stringify(analysis), `?lang=${lang}`));
+    await expectError(res, 400, "BAD_REQUEST");
+    expect(generateRecommendations).not.toHaveBeenCalled();
   });
 });
