@@ -37,7 +37,9 @@
     {
       "step": 4,
       "name": "api-routes",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-12-11T15:03:02+0900",
+      "summary": "src/app/api/channel/route.ts(GET: YOUTUBE_API_KEY 확인→MISSING_KEY, 쿼리 channel||env YOUTUBE_CHANNEL_ID→없으면 BAD_REQUEST, getChannel→getRecentVideos(30)→withRatio/topPerformers, keywords 쿼리(trim·빈값 제거·최대 3) 또는 extractKeywords, 키워드 0개면 검색 생략 후 viral [], rankViral(내 채널 제외·상위 15)), src/app/api/recommend/route.ts(POST: body 최소 검증→BAD_REQUEST, generateRecommendations), 둘 다 toErrorResponse로 에러 변환 + vi.mock 서비스 대체 라우트 테스트 17개(키 비노출 검증 포함)"
     },
     {
       "step": 5,
