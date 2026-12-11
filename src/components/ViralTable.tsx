@@ -13,8 +13,8 @@ export default function ViralTable({ videos }: { videos: ViralVideo[] }) {
             <th className="px-3 py-2 text-left font-medium">썸네일</th>
             <th className="px-3 py-2 text-left font-medium">제목 · 채널</th>
             <th className="px-3 py-2 text-left font-medium">업로드일</th>
-            <th className="px-3 py-2 text-right font-medium">조회수</th>
-            <th className="px-3 py-2 text-right font-medium">조회수/일</th>
+            <th className="whitespace-nowrap px-3 py-2 text-right font-medium">조회수</th>
+            <th className="whitespace-nowrap px-3 py-2 text-right font-medium">조회수/일</th>
           </tr>
         </thead>
         <tbody>
@@ -38,8 +38,8 @@ export default function ViralTable({ videos }: { videos: ViralVideo[] }) {
               <td className="whitespace-nowrap px-3 py-2 tabular-nums text-neutral-500">
                 {v.publishedAt.slice(0, 10)}
               </td>
-              <td className="px-3 py-2 tabular-nums text-right text-neutral-700">{formatCount(v.viewCount)}</td>
-              <td className="px-3 py-2 tabular-nums text-right font-medium text-teal-700">
+              <td className="whitespace-nowrap px-3 py-2 tabular-nums text-right text-neutral-700">{formatCount(v.viewCount)}</td>
+              <td className="whitespace-nowrap px-3 py-2 tabular-nums text-right font-medium text-teal-700">
                 {formatCount(v.viewsPerDay)}
               </td>
             </tr>
