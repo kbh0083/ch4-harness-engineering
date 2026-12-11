@@ -31,7 +31,8 @@
       "name": "ui-selectors",
       "status": "completed",
       "started_at": "2026-12-11T15:27:15+0900",
-      "summary": "Dashboard form에 트렌드 지역·추천 언어 select 2개(busy 시 disabled) 추가, /api/channel에 market 항상 전달, recommend(data, language)로 ?lang= 전달, 언어 변경 시 결과·viral 있으면 2단계만 재호출(지역 변경은 재분석 안 함), 해외 지역 안내 문구, 뜨는 영상 제목에 analysis.market 라벨(잘못된 값은 한국), 테스트 3개 추가·기존 URL 기대값 갱신"
+      "summary": "Dashboard form에 트렌드 지역·추천 언어 select 2개(busy 시 disabled) 추가, /api/channel에 market 항상 전달, recommend(data, language)로 ?lang= 전달, 언어 변경 시 결과·viral 있으면 2단계만 재호출(지역 변경은 재분석 안 함), 해외 지역 안내 문구, 뜨는 영상 제목에 analysis.market 라벨(잘못된 값은 한국), 테스트 3개 추가·기존 URL 기대값 갱신",
+      "completed_at": "2026-12-11T15:28:21+0900"
     }
   ],
   "created_at": "2026-12-11T15:24:12+0900"
