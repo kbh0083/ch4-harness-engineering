@@ -21,7 +21,9 @@
     {
       "step": 2,
       "name": "youtube-service",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-12-11T14:59:41+0900",
+      "summary": "src/services/youtube.ts(ytGet 공통 헬퍼 + getChannel·getRecentVideos·searchRecentVideos, fetchFn 주입, 403 quota→QUOTA_EXCEEDED·keyInvalid→MISSING_KEY·그 외→UPSTREAM_ERROR, 404 playlistNotFound/빈 목록→[]) 및 가짜 fetch 테스트 22개"
     },
     {
       "step": 3,
