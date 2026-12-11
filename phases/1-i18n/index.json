@@ -1,0 +1,26 @@
+{
+  "project": "yt-next",
+  "phase": "1-i18n",
+  "steps": [
+    {
+      "step": 0,
+      "name": "market-search",
+      "status": "pending"
+    },
+    {
+      "step": 1,
+      "name": "recommend-language",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "api-params",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "ui-selectors",
+      "status": "pending"
+    }
+  ]
+}

@@ -16,6 +16,8 @@
 | DB, 캐시, 로그, 재시도 로직 직접 구현 | 없음 (Anthropic SDK 기본 재시도만) |
 | 스트리밍 응답, 서버 액션, 미들웨어 | 일반 Route Handler 2개 |
 | E2E 테스트, 스냅샷 테스트 | 함수 단위 테스트 + 렌더 테스트 1~2개 |
+| i18n 라이브러리(next-intl 등), 번역 파일 | 화면 문구는 한국어 고정. 지역·언어는 `types/index.ts` 상수 2개 |
+| 키워드 자동 번역 | 사용자가 그 나라 언어로 직접 입력 (안내 한 줄) |
 
 ---
 
@@ -35,7 +37,7 @@
 **트레이드오프**: 비공개 지표(시청 지속시간, CTR)는 못 쓴다. 분석 1회 ≈ 304 units(`search.list` 100 × 3 + 나머지 4) → 기본 쿼터로 하루 약 30회.
 
 ### ADR-004: 바이럴 기준 = 최근 30일 + 조회수/일, 쇼츠 포함
-**결정**: 내 채널 상위 키워드 3개로 각각 `search.list`(`type=video`, `order=viewCount`, `publishedAfter=30일 전`, `regionCode=KR`, `relevanceLanguage=ko`, `maxResults=10`)를 호출한다. 결과를 `videos.list`로 통계와 합치고, 중복을 제거하고 내 채널 영상을 뺀 뒤 `조회수 ÷ max(1, 경과일)` 내림차순으로 상위 15개를 쓴다. **쇼츠와 롱폼을 구분하지 않는다**(길이 조회·필터 없음).
+**결정**: 내 채널 상위 키워드 3개로 각각 `search.list`(`type=video`, `order=viewCount`, `publishedAfter=30일 전`, `regionCode`·`relevanceLanguage`=선택한 지역의 값(기본 KR/ko, ADR-009), `maxResults=10`)를 호출한다. 결과를 `videos.list`로 통계와 합치고, 중복을 제거하고 내 채널 영상을 뺀 뒤 `조회수 ÷ max(1, 경과일)` 내림차순으로 상위 15개를 쓴다. **쇼츠와 롱폼을 구분하지 않는다**(길이 조회·필터 없음).
 **이유**: 가장 단순하고 설명하기 쉽다.
 **트레이드오프**: 쇼츠가 상위를 차지할 수 있다. 추천 단계에서 Claude가 포맷(long/short)을 제안하는 것으로 보완한다.
 
@@ -58,3 +60,8 @@
 **결정**: `npm test` = `vitest run`. 서비스는 가짜 fetch / 가짜 Anthropic client를 인자로 넣어 테스트하고, 라우트는 `vi.mock`으로 서비스를 대체한다. UI 테스트 파일만 jsdom 환경으로 돌린다.
 **이유**: API 키 없이도 하네스에서 테스트가 통과해야 한다.
 **트레이드오프**: 실제 API 응답 형식은 `npm run dev`로 직접 실행해야만 확인된다.
+
+### ADR-009: 트렌드 지역·추천 언어 선택 (상수 2개 + 쿼리 파라미터)
+**결정**: `types/index.ts`에 `MARKETS`(KR=한국/ko, US=미국/en, JP=일본/ja)와 `OUTPUT_LANGUAGES`(ko=한국어, en=English, ja=日本語) 상수를 둔다. 1단계는 `GET /api/channel?market=KR|US|JP`(없으면 KR)로 `search.list`의 `regionCode`·`relevanceLanguage`를 바꾸고, 결과 `ChannelAnalysis.market`에 기록한다. 2단계는 `POST /api/recommend?lang=ko|en|ja`(없으면 ko)로 Claude 프롬프트에 "모든 텍스트를 이 언어로, 트렌드는 이 지역 기준"을 넣는다. 허용 목록 밖의 값은 `BAD_REQUEST`. 화면 문구·에러 메시지·복사 마크다운의 라벨은 한국어 그대로다.
+**이유**: 새 파일·라이브러리 없이 기존 2단계 구조(ADR-002)에 파라미터 하나씩만 더한다. 언어는 2단계에만 영향을 주므로 언어만 바꿀 때 YouTube 쿼터를 쓰지 않는다.
+**트레이드오프**: 키워드는 번역하지 않는다. 한국어 키워드로 미국 지역을 검색하면 한국어 영상이 섞인다(`relevanceLanguage`는 힌트일 뿐). 화면에 "그 나라 언어로 키워드를 넣으세요" 안내로 보완한다.
