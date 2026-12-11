@@ -13,7 +13,10 @@
     {
       "step": 1,
       "name": "recommend-language",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-12-11T15:25:06+0900",
+      "summary": "recommender: SYSTEM을 언어 중립으로 바꾸고 buildPrompt(analysis, language=\"ko\")에 트렌드 지역(MARKETS label, 잘못된 market은 KR)·출력 언어(OUTPUT_LANGUAGES) 지시 추가, generateRecommendations 3번째 인자 language(기본 ko), 테스트 5개 추가",
+      "completed_at": "2026-12-11T15:26:00+0900"
     },
     {
       "step": 2,

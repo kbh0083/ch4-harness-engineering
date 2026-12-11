@@ -172,3 +172,43 @@ describe("buildPrompt", () => {
     expect(prompt).not.toContain("나머지");
   });
 });
+
+describe("언어·지역", () => {
+  it("language를 생략하면 프롬프트에 한국어가 들어간다", async () => {
+    expect(buildPrompt(makeAnalysis())).toContain("한국어");
+
+    const { client, parse } = makeClient({ parsed_output: structuredClone(okResult) });
+    await generateRecommendations(makeAnalysis(), client);
+    expect(parse.mock.calls[0][0].messages[0].content).toContain("한국어");
+  });
+
+  it("language가 en이면 English, ja이면 日本語가 메시지에 들어간다", async () => {
+    const en = makeClient({ parsed_output: structuredClone(okResult) });
+    await generateRecommendations(makeAnalysis(), en.client, "en");
+    expect(en.parse.mock.calls[0][0].messages[0].content).toContain("English");
+
+    const ja = makeClient({ parsed_output: structuredClone(okResult) });
+    await generateRecommendations(makeAnalysis(), ja.client, "ja");
+    expect(ja.parse.mock.calls[0][0].messages[0].content).toContain("日本語");
+  });
+
+  it("market이 US면 프롬프트에 미국이 들어간다", () => {
+    expect(buildPrompt(makeAnalysis({ market: "US" }))).toContain("미국");
+  });
+
+  it("market이 이상한 값이면 예외 없이 한국으로 처리한다", () => {
+    const prompt = buildPrompt(makeAnalysis({ market: "XX" as never }));
+    expect(prompt).toContain("한국");
+    expect(prompt).not.toContain("undefined");
+
+    const noMarket: Partial<ChannelAnalysis> = makeAnalysis();
+    delete noMarket.market;
+    expect(buildPrompt(noMarket as ChannelAnalysis)).toContain("한국");
+  });
+
+  it("system에 '한국어로 답하는'이 없다", async () => {
+    const { client, parse } = makeClient({ parsed_output: structuredClone(okResult) });
+    await generateRecommendations(makeAnalysis(), client, "en");
+    expect(parse.mock.calls[0][0].system).not.toContain("한국어로 답하는");
+  });
+});
