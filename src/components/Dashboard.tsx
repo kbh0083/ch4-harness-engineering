@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent, type JSX } from "react";
 import { formatCount } from "@/lib/analysis";
-import type { ApiErrorBody, ChannelAnalysis, RecommendationResult } from "@/types";
+import { MARKETS, OUTPUT_LANGUAGES } from "@/types";
+import type { ApiErrorBody, ChannelAnalysis, Market, OutputLanguage, RecommendationResult } from "@/types";
 import RecommendationCards from "./RecommendationCards";
 import ViralTable from "./ViralTable";
 
@@ -46,6 +47,8 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
   const [recommendState, setRecommendState] = useState<AsyncState<RecommendationResult>>({ status: "idle" });
   const [keywords, setKeywords] = useState<string[]>([]);
   const [newKeyword, setNewKeyword] = useState("");
+  const [market, setMarket] = useState<Market>("KR");
+  const [lang, setLang] = useState<OutputLanguage>("ko");
   const keywordInputRef = useRef<HTMLInputElement>(null);
 
   const analysis = channelState.data;
@@ -56,10 +59,10 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
     if (noAutoKeywords) keywordInputRef.current?.focus();
   }, [noAutoKeywords]);
 
-  async function recommend(data: ChannelAnalysis) {
+  async function recommend(data: ChannelAnalysis, language: OutputLanguage) {
     setRecommendState({ status: "loading" });
     try {
-      const result = await callApi<RecommendationResult>("/api/recommend", {
+      const result = await callApi<RecommendationResult>(`/api/recommend?lang=${language}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -73,7 +76,7 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
   async function analyze(withKeywords?: string[]) {
     setChannelState((prev) => ({ status: "loading", data: prev.data }));
     setRecommendState({ status: "idle" });
-    const params = new URLSearchParams({ channel: channelInput.trim() });
+    const params = new URLSearchParams({ channel: channelInput.trim(), market });
     if (withKeywords && withKeywords.length > 0) params.set("keywords", withKeywords.join(","));
     let data: ChannelAnalysis;
     try {
@@ -84,12 +87,17 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
     }
     setChannelState({ status: "done", data });
     setKeywords(data.keywords);
-    if (data.viral.length > 0) await recommend(data);
+    if (data.viral.length > 0) await recommend(data, lang);
   }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     void analyze();
+  }
+
+  function changeLang(next: OutputLanguage) {
+    setLang(next);
+    if (analysis && analysis.viral.length > 0 && !busy) void recommend(analysis, next);
   }
 
   function addKeyword(e: FormEvent) {
@@ -101,6 +109,7 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
   }
 
   const summary = recommendState.status === "done" ? recommendState.data?.channelSummary : undefined;
+  const viralMarketLabel = (analysis && MARKETS[analysis.market]?.label) || MARKETS.KR.label;
   const maxRatio = Math.max(1, ...(analysis?.topVideos.map((v) => v.ratio) ?? []));
 
   return (
@@ -115,10 +124,41 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
             placeholder="채널 ID(UC…) 또는 핸들(@…)"
             className={`${input} w-full max-w-md`}
           />
+          <select
+            aria-label="트렌드 지역"
+            value={market}
+            onChange={(e) => setMarket(e.target.value as Market)}
+            disabled={busy}
+            className={input}
+          >
+            {(Object.keys(MARKETS) as Market[]).map((m) => (
+              <option key={m} value={m}>
+                {MARKETS[m].label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="추천 언어"
+            value={lang}
+            onChange={(e) => changeLang(e.target.value as OutputLanguage)}
+            disabled={busy}
+            className={input}
+          >
+            {(Object.keys(OUTPUT_LANGUAGES) as OutputLanguage[]).map((l) => (
+              <option key={l} value={l}>
+                {OUTPUT_LANGUAGES[l]}
+              </option>
+            ))}
+          </select>
           <button type="submit" disabled={busy} className={primaryButton}>
             {busy ? "분석 중…" : "분석하기"}
           </button>
         </form>
+        {market !== "KR" && (
+          <p className="text-sm text-neutral-500">
+            해외 트렌드는 그 나라 언어로 키워드를 넣어야 잘 나옵니다 (예: 미국 → 영어 키워드).
+          </p>
+        )}
         {channelState.status === "error" && channelState.error && (
           <div className="space-y-1 text-sm text-red-600" role="alert">
             <p>{channelState.error.message}</p>
@@ -256,7 +296,7 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
             {recommendState.status === "error" && recommendState.error && (
               <div className={card}>
                 <p className="text-sm text-red-600">{recommendState.error.message}</p>
-                <button type="button" disabled={busy} onClick={() => void recommend(analysis)} className={primaryButton}>
+                <button type="button" disabled={busy} onClick={() => void recommend(analysis, lang)} className={primaryButton}>
                   다시 시도
                 </button>
               </div>
@@ -270,7 +310,9 @@ export default function Dashboard({ defaultChannel }: { defaultChannel: string }
           </section>
 
           <section className="space-y-3">
-            <h2 className={sectionTitle}>요즘 뜨는 영상 (최근 30일, 조회수/일 순)</h2>
+            <h2 className={sectionTitle}>
+              요즘 뜨는 영상 · {viralMarketLabel} (최근 30일, 조회수/일 순)
+            </h2>
             <ViralTable videos={analysis.viral} />
           </section>
         </>

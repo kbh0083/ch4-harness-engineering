@@ -102,8 +102,8 @@ describe("Dashboard", () => {
 
     const called = urls();
     expect(called).toHaveLength(2);
-    expect(called[0]).toBe("/api/channel?channel=%40mychannel");
-    expect(called[1]).toBe("/api/recommend");
+    expect(called[0]).toBe("/api/channel?channel=%40mychannel&market=KR");
+    expect(called[1]).toBe("/api/recommend?lang=ko");
     const init = fetchMock.mock.calls[1][1] as RequestInit;
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual(analysis);
@@ -126,7 +126,11 @@ describe("Dashboard", () => {
     fetchMock.mockImplementation(() => json(result));
     fireEvent.click(retry);
     expect(await screen.findByText("추천 제목 A")).toBeTruthy();
-    expect(urls()).toEqual(["/api/channel?channel=%40mychannel", "/api/recommend", "/api/recommend"]);
+    expect(urls()).toEqual([
+      "/api/channel?channel=%40mychannel&market=KR",
+      "/api/recommend?lang=ko",
+      "/api/recommend?lang=ko",
+    ]);
   });
 
   it("영상 0개 채널 → 키워드 직접 입력 안내, recommend 호출 안 함", async () => {
@@ -137,7 +141,7 @@ describe("Dashboard", () => {
     expect(await screen.findByText(/키워드를 자동으로 뽑지 못했습니다/)).toBeTruthy();
     expect(screen.getByText("아직 업로드한 영상이 없습니다")).toBeTruthy();
     expect(screen.getByText(/키워드로 뜨는 영상을 먼저 찾아야/)).toBeTruthy();
-    expect(urls()).toEqual(["/api/channel?channel=%40mychannel"]);
+    expect(urls()).toEqual(["/api/channel?channel=%40mychannel&market=KR"]);
   });
 
   it("channel MISSING_KEY → 입력칸 아래 .env 안내", async () => {
@@ -167,6 +171,49 @@ describe("Dashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: "이 키워드로 다시 검색" }));
 
     await waitFor(() => expect(urls()).toHaveLength(2));
-    expect(urls()[1]).toBe("/api/channel?channel=%40mychannel&keywords=%EB%9F%AC%EC%8A%A4%ED%8A%B8");
+    expect(urls()[1]).toBe("/api/channel?channel=%40mychannel&market=KR&keywords=%EB%9F%AC%EC%8A%A4%ED%8A%B8");
+  });
+
+  it("트렌드 지역 US로 바꾸기만 하면 fetch 없음, 분석하면 market=US", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      String(url).startsWith("/api/channel") ? json({ ...analysis, market: "US" }) : json(result),
+    );
+    render(<Dashboard defaultChannel="@mychannel" />);
+    fireEvent.change(screen.getByRole("combobox", { name: "트렌드 지역" }), { target: { value: "US" } });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "분석하기" }));
+    expect(await screen.findByText("추천 제목 A")).toBeTruthy();
+    expect(urls()[0]).toBe("/api/channel?channel=%40mychannel&market=US");
+    expect(screen.getByText(/요즘 뜨는 영상 · 미국/)).toBeTruthy();
+  });
+
+  it("US 선택 시 해외 키워드 안내 표시, KR이면 숨김", () => {
+    render(<Dashboard defaultChannel="@mychannel" />);
+    expect(screen.queryByText(/그 나라 언어로 키워드를/)).toBeNull();
+    const select = screen.getByRole("combobox", { name: "트렌드 지역" });
+    fireEvent.change(select, { target: { value: "US" } });
+    expect(screen.getByText(/그 나라 언어로 키워드를/)).toBeTruthy();
+    fireEvent.change(select, { target: { value: "KR" } });
+    expect(screen.queryByText(/그 나라 언어로 키워드를/)).toBeNull();
+  });
+
+  it("분석 후 추천 언어 English로 바꾸면 recommend?lang=en만 재호출", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      String(url).startsWith("/api/channel") ? json(analysis) : json(result),
+    );
+    render(<Dashboard defaultChannel="@mychannel" />);
+    fireEvent.click(screen.getByRole("button", { name: "분석하기" }));
+    expect(await screen.findByText("추천 제목 A")).toBeTruthy();
+    expect(screen.getByText(/요즘 뜨는 영상 · 한국/)).toBeTruthy();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "추천 언어" }), { target: { value: "en" } });
+    await waitFor(() => expect(urls()).toHaveLength(3));
+    expect(urls()).toEqual([
+      "/api/channel?channel=%40mychannel&market=KR",
+      "/api/recommend?lang=ko",
+      "/api/recommend?lang=en",
+    ]);
+    expect(await screen.findByText("추천 제목 A")).toBeTruthy();
   });
 });
