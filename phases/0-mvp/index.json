@@ -48,7 +48,7 @@
       "status": "completed",
       "started_at": "2026-12-11T15:04:23+0900",
       "summary": "src/components/Dashboard.tsx(use client, channelState·recommendState useState, GET /api/channel → 자동 POST /api/recommend, 키워드 칩 삭제·추가(최대 3)·재검색, 영상 0개 채널 안내+키워드 입력 포커스+viral 비면 추천 생략, 위치별 에러(MISSING_KEY .env 안내, 추천 다시 시도), 진단 카드·Top3 배수 막대) + RecommendationCards.tsx(포맷 배지·참고 영상 링크·마크다운 복사 \"복사됨\" 1.5초) + ViralTable.tsx(tabular-nums formatCount 표), page.tsx는 Dashboard defaultChannel=YOUTUBE_CHANNEL_ID만 렌더, jsdom 렌더 테스트 6개",
-      "completed_at": "2026-12-11T06:06:44+0000"
+      "completed_at": "2026-12-11T15:07:05+0900"
     }
   ],
   "created_at": "2026-12-11T14:55:58+0900"
