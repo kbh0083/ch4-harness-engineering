@@ -15,7 +15,8 @@
       "name": "core-logic",
       "status": "completed",
       "started_at": "2026-12-11T14:57:46+0900",
-      "summary": "src/types/index.ts(ARCHITECTURE 핵심 타입 그대로), src/lib/analysis.ts(median·withRatio·topPerformers·extractKeywords·viewsPerDay·rankViral·formatCount 순수 함수), src/lib/errors.ts(AppError + toErrorResponse 코드→상태 매핑, 알 수 없는 에러는 502 고정 메시지) 및 테스트 34개, smoke 테스트 삭제"
+      "summary": "src/types/index.ts(ARCHITECTURE 핵심 타입 그대로), src/lib/analysis.ts(median·withRatio·topPerformers·extractKeywords·viewsPerDay·rankViral·formatCount 순수 함수), src/lib/errors.ts(AppError + toErrorResponse 코드→상태 매핑, 알 수 없는 에러는 502 고정 메시지) 및 테스트 34개, smoke 테스트 삭제",
+      "completed_at": "2026-12-11T14:59:41+0900"
     },
     {
       "step": 2,
