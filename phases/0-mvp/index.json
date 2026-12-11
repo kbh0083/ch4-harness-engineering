@@ -7,7 +7,8 @@
       "name": "project-setup",
       "status": "completed",
       "started_at": "2026-12-11T14:55:58+0900",
-      "summary": "Next.js 15(App Router, src/, @/* alias) + TS strict + Tailwind v4 + ESLint 뼈대, @anthropic-ai/sdk·zod·vitest(node 기본, jsdom 주석 전환) 설치, 최소 page/layout(lang=ko, title yt-next), smoke 테스트, .gitignore 병합"
+      "summary": "Next.js 15(App Router, src/, @/* alias) + TS strict + Tailwind v4 + ESLint 뼈대, @anthropic-ai/sdk·zod·vitest(node 기본, jsdom 주석 전환) 설치, 최소 page/layout(lang=ko, title yt-next), smoke 테스트, .gitignore 병합",
+      "completed_at": "2026-12-11T14:57:46+0900"
     },
     {
       "step": 1,
